@@ -440,7 +440,9 @@ async function datosPiloto(p) {
   const res = await q('/results.json?limit=1', m => +m.total);
   const win = await q('/results/1.json?limit=1', m => +m.total);
   const pol = await q('/qualifying/1.json?limit=1', m => +m.total);
-  const tit = await q('/driverStandings/1.json?limit=1', m => +m.total);
+  let tit = await q('/driverStandings/1.json?limit=1', m => +m.total);
+  // Si la API no responde este dato, se usa esta lista de campeones (actualizala cuando haya un campeón nuevo).
+  if (tit == null) tit = ({hamilton: 7, verstappen: 4, alonso: 2, norris: 1, antonelli: 1})[ap.toLowerCase()] ?? 0;
   const sp = m => { const l = m.StandingsTable.StandingsLists[0]; return l && l.DriverStandings[0] ? {s: l.season, pos: l.DriverStandings[0].position, pts: l.DriverStandings[0].points} : null; };
   let sea = await q('current/drivers/' + id + '/driverStandings.json', sp, true);
   if (!sea) sea = await q((new Date().getFullYear() - 1) + '/drivers/' + id + '/driverStandings.json', sp, true);
