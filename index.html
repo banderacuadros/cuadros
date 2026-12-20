@@ -303,14 +303,17 @@ $('pgrid').innerHTML = PIL.map((p, i) => {
   <span class="pf" id="pav${i}">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : `<span aria-hidden="true">${esc(ini(p.nombre))}</span>`}</span>
   ${p.eq.logo ? `<img class="pl" src="${esc(p.eq.logo)}" alt="${esc(p.eq.nombre)}">` : ''}</div>`;
 }).join('');
-fetch('https://api.openf1.org/v1/drivers?session_key=latest').then(r => r.json()).then(ds => PIL.forEach((p, i) => {
-  const ap = norm(p.nombre.split(' ').pop());
-  const d = ds.find(x => norm(x.last_name || '') === ap);
+const SLUG = {Mercedes: 'mercedes', Ferrari: 'ferrari', 'Red Bull': 'redbullracing', McLaren: 'mclaren', 'Racing Bulls': 'racingbulls', Alpine: 'alpine', Haas: 'haasf1team', Audi: 'audi', Williams: 'williams', 'Aston Martin': 'astonmartin', Cadillac: 'cadillac'};
+const COD = {antonelli: 'andant01', russell: 'georus01', hamilton: 'lewham01', leclerc: 'chalec01', verstappen: 'maxver01', hadjar: 'isahad01', norris: 'lannor01', piastri: 'oscpia01', lawson: 'lialaw01', lindblad: 'arvlin01', gasly: 'piegas01', colapinto: 'fracol01', bearman: 'olibea01', camara: 'rafcam01', hulkenberg: 'nichul01', bortoleto: 'gabbor01', sainz: 'carsai01', albon: 'alealb01', alonso: 'feralo01', stroll: 'lanstr01', perez: 'serper01', bottas: 'valbot01'};
+const f1u = q => { const t = SLUG[q.eq.nombre], c = COD[norm(q.nombre.split(' ').pop()).toLowerCase()]; return t && c ? `https://media.formula1.com/image/upload/c_fill,w_720/q_auto/v1740000001/common/f1/2026/${t}/${c}/2026${t}${c}right.webp` : ''; };
+function probar(urls, ok) { const u = urls.shift(); if (!u) return; const im = new Image(); im.onload = () => ok(u); im.onerror = () => probar(urls, ok); im.src = u; }
+function ponerFoto(i) { const q = PIL[i]; probar([q.foto, f1u(q), q.hs].filter(Boolean), u => { q.img = u; $('pav' + i).innerHTML = `<img src="${esc(u)}" alt="">`; }); }
+fetch('https://api.openf1.org/v1/drivers?session_key=latest').then(r => r.json()).then(ds => PIL.forEach((q, i) => {
+  const d = ds.find(x => norm(x.last_name || '') === norm(q.nombre.split(' ').pop()));
   if (!d) return;
-  p.hs = d.headshot_url; p.num = d.driver_number;
-  if (!p.foto && d.headshot_url) $('pav' + i).innerHTML = `<img src="${esc(d.headshot_url)}" alt="">`;
+  q.hs = d.headshot_url; q.num = d.driver_number;
   if (d.driver_number) $('pn' + i).textContent = '#' + d.driver_number;
-})).catch(() => {});
+})).catch(() => {}).finally(() => PIL.forEach((q, i) => ponerFoto(i)));
 
 $('gpl').innerHTML = GP.map((g, i) => `<button class="gp" data-i="${i}"><span class="n">${i + 1}</span><span><b>${esc(g[0])}</b><small>${esc(g[1])} · ${esc(g[2])}</small></span></button>`).join('');
 
@@ -410,7 +413,12 @@ $('tb').onclick = async () => {
 };
 
 const JO = 'https://api.jolpi.ca/ergast/f1/', pc = {};
-async function jget(u) { const r = await fetch(JO + u); if (!r.ok) throw new Error(r.status); return (await r.json()).MRData; }
+async function jget(u, n = 0) {
+  const r = await fetch(JO + u);
+  if (r.status === 429 && n < 2) { await pausa(1500); return jget(u, n + 1); }
+  if (!r.ok) throw new Error('error ' + r.status + ' en ' + u);
+  return (await r.json()).MRData;
+}
 const PAIS = {British: 'Reino Unido', Italian: 'Italia', Dutch: 'Países Bajos', Monegasque: 'Mónaco', French: 'Francia', Australian: 'Australia', 'New Zealander': 'Nueva Zelanda', Argentine: 'Argentina', Thai: 'Tailandia', German: 'Alemania', Brazilian: 'Brasil', Spanish: 'España', Canadian: 'Canadá', Mexican: 'México', Finnish: 'Finlandia'};
 const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 let CUR = null;
@@ -421,17 +429,17 @@ async function datosPiloto(p) {
   const id = m ? m.driverId : ap.toLowerCase();
   const info = m || (await jget('drivers/' + id + '.json')).DriverTable.Drivers[0];
   if (!info) return null;
-  const q = async u => { await pausa(250); return jget('drivers/' + id + u); };
-  const cons = (await q('/constructors.json?limit=100')).ConstructorTable.Constructors.map(c => c.name);
-  const res = +(await q('/results.json?limit=1')).total;
-  const win = +(await q('/results/1.json?limit=1')).total;
-  const pol = +(await q('/qualifying/1.json?limit=1')).total;
-  const tit = +(await q('/driverStandings/1.json?limit=1')).total;
+  const q = async (u, f) => { await pausa(300); try { return f(await jget('drivers/' + id + u)); } catch (e) { return null; } };
+  const cons = await q('/constructors.json?limit=100', m => m.ConstructorTable.Constructors.map(c => c.name));
+  const res = await q('/results.json?limit=1', m => +m.total);
+  const win = await q('/results/1.json?limit=1', m => +m.total);
+  const pol = await q('/qualifying/1.json?limit=1', m => +m.total);
+  const tit = await q('/driverStandings/1.json?limit=1', m => +m.total);
   return {info, cons, res, win, pol, tit};
 }
 const fx = (t, v) => `<div class="f"><small>${t}</small><b>${v}</b></div>`;
 async function fichaPiloto(i) {
-  const p = PIL[i], d = $('pd'), foto = p.foto || p.hs;
+  const p = PIL[i], d = $('pd'), foto = p.img || p.foto || p.hs;
   d.style.setProperty('--c', p.eq.color); d.style.setProperty('--t', txt(p.eq.color));
   d.innerHTML = `<div class="dh"><div style="display:flex;align-items:center;gap:12px"><span class="pav2">${foto ? `<img src="${esc(foto)}" alt="">` : esc(ini(p.nombre))}</span><div><h2 id="pt">${esc(p.nombre)}</h2><p>${esc(p.eq.nombre)}${p.num ? ' · #' + esc(p.num) : ''}</p></div></div><button class="close" id="pcerrar">Cerrar</button></div><div id="pbody"><p class="msg" style="padding:14px 16px">Cargando datos…</p></div>`;
   d.showModal(); $('pcerrar').onclick = () => d.close();
@@ -443,10 +451,10 @@ async function fichaPiloto(i) {
     let edad = hoy.getFullYear() - nac.getFullYear();
     if (hoy < new Date(hoy.getFullYear(), nac.getMonth(), nac.getDate())) edad--;
     $('pbody').innerHTML = `<div class="sec"><h3>Datos personales</h3></div><div class="facts">${fx('Edad', edad + ' años')}${fx('País', esc(PAIS[x.info.nationality] || x.info.nationality))}<div class="f" style="grid-column:1/-1"><small>Nacimiento</small><b>${nac.getDate()} de ${MES[nac.getMonth()]} de ${nac.getFullYear()}</b></div></div>
-    <div class="sec"><h3>En la Fórmula 1</h3></div><div class="facts">${fx('Carreras', x.res)}${fx('Victorias', x.win)}${fx('Poles', x.pol)}${fx('Campeonatos', x.tit)}</div>
-    <div class="sec" style="padding-bottom:10px"><h3>Equipos en los que estuvo</h3>${x.cons.length ? x.cons.map(c => `<span class="chip">${esc(c)}</span>`).join('') : '<span class="msg">Sin datos todavía</span>'}</div>
+    <div class="sec"><h3>En la Fórmula 1</h3></div><div class="facts">${fx('Carreras', x.res ?? '—')}${fx('Victorias', x.win ?? '—')}${fx('Poles', x.pol ?? '—')}${fx('Campeonatos', x.tit ?? '—')}</div>
+    <div class="sec" style="padding-bottom:10px"><h3>Equipos en los que estuvo</h3>${x.cons && x.cons.length ? x.cons.map(c => `<span class="chip">${esc(c)}</span>`).join('') : '<span class="msg">Sin datos todavía</span>'}</div>
     <p class="nota">Pole = salir primero en la carrera. Datos de la API gratuita Jolpica F1; pueden tardar en actualizarse.</p>`;
-  } catch (e) { $('pbody').innerHTML = '<p class="msg" style="padding:14px 16px">No se pudieron cargar los datos. Probá de nuevo en unos segundos.</p>'; }
+  } catch (e) { $('pbody').innerHTML = '<p class="msg" style="padding:14px 16px">No se pudieron cargar los datos. Probá de nuevo en unos segundos.<br><small>Detalle: ' + esc(e.message || e) + '</small></p>'; }
 }
 $('pgrid').addEventListener('click', ev => { const c = ev.target.closest('.pil'); if (c) fichaPiloto(+c.dataset.p); });
 $('pgrid').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { const c = ev.target.closest('.pil'); if (c) { ev.preventDefault(); fichaPiloto(+c.dataset.p); } } });
