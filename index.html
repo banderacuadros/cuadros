@@ -284,14 +284,14 @@ $('grid').addEventListener('click', ev => { const b = ev.target.closest('.team')
 $('ficha').addEventListener('click', ev => { if (ev.target === $('ficha')) $('ficha').close(); });
 
 const GP = [
-["Bahréin","Sakhir","12-14 mar","Sakhir"],["Arabia Saudita","Jeddah","19-21 mar","Jeddah"],["Australia","Melbourne","2-4 abr","Melbourne"],
-["Japón","Suzuka","9-11 abr","Suzuka"],["China","Shanghái","16-18 abr","Shanghai"],["Miami","Miami","30 abr-2 may","Miami"],
-["Canadá","Montreal","21-23 may","Montreal"],["Mónaco","Mónaco","4-6 jun","Monte Carlo"],["Portugal","Portimão","18-20 jun",""],
-["Gran Bretaña","Silverstone","2-4 jul","Silverstone"],["Austria","Spielberg","9-11 jul","Spielberg"],["Bélgica","Spa-Francorchamps","23-25 jul","Spa-Francorchamps"],
-["Hungría","Budapest","30 jul-1 ago","Hungaroring"],["Italia","Monza","3-5 sep","Monza"],["España","Madrid","10-12 sep","Madrid"],
-["Azerbaiyán","Bakú","24-26 sep","Baku"],["Turquía","Estambul","1-3 oct",""],["Singapur","Singapur","8-10 oct","Singapore"],
-["Estados Unidos","Austin","22-24 oct","Austin"],["México","Ciudad de México","29-31 oct","Mexico City"],["Brasil","São Paulo","5-7 nov","Interlagos"],
-["Las Vegas","Las Vegas","19-21 nov","Las Vegas"],["Catar","Lusail","3-5 dic","Lusail"],["Abu Dabi","Yas Marina","10-12 dic","Yas Marina Circuit"]];
+["Bahréin","Sakhir","12-14 mar","Sakhir","bahrain"],["Arabia Saudita","Jeddah","19-21 mar","Jeddah","jeddah"],["Australia","Melbourne","2-4 abr","Melbourne","albert_park"],
+["Japón","Suzuka","9-11 abr","Suzuka","suzuka"],["China","Shanghái","16-18 abr","Shanghai","shanghai"],["Miami","Miami","30 abr-2 may","Miami","miami"],
+["Canadá","Montreal","21-23 may","Montreal","villeneuve"],["Mónaco","Mónaco","4-6 jun","Monte Carlo","monaco"],["Portugal","Portimão","18-20 jun","","portimao"],
+["Gran Bretaña","Silverstone","2-4 jul","Silverstone","silverstone"],["Austria","Spielberg","9-11 jul","Spielberg","red_bull_ring"],["Bélgica","Spa-Francorchamps","23-25 jul","Spa-Francorchamps","spa"],
+["Hungría","Budapest","30 jul-1 ago","Hungaroring","hungaroring"],["Italia","Monza","3-5 sep","Monza","monza"],["España","Madrid","10-12 sep","Madrid","madring"],
+["Azerbaiyán","Bakú","24-26 sep","Baku","baku"],["Turquía","Estambul","1-3 oct","","istanbul"],["Singapur","Singapur","8-10 oct","Singapore","marina_bay"],
+["Estados Unidos","Austin","22-24 oct","Austin","americas"],["México","Ciudad de México","29-31 oct","Mexico City","rodriguez"],["Brasil","São Paulo","5-7 nov","Interlagos","interlagos"],
+["Las Vegas","Las Vegas","19-21 nov","Las Vegas","vegas"],["Catar","Lusail","3-5 dic","Lusail","losail"],["Abu Dabi","Yas Marina","10-12 dic","Yas Marina Circuit","yas_marina"]];
 
 document.querySelectorAll('nav button[data-v]').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button[data-v]').forEach(x => x.removeAttribute('aria-current'));
@@ -351,8 +351,8 @@ function dibujar(pts) {
 $('gpl').addEventListener('click', async ev => {
   const b = ev.target.closest('.gp'); if (!b) return;
   const g = GP[+b.dataset.i], d = $('gpd');
-  d.innerHTML = `<div class="dh"><div><h2 id="gt">GP de ${esc(g[0])}</h2><p>${esc(g[1])} · ${esc(g[2])} · ${TEMPORADA}</p></div><button class="close" id="gcerrar">Cerrar</button></div><div class="mapa" id="mapa">Cargando trazado…</div>`;
-  d.showModal(); $('gcerrar').onclick = () => d.close();
+  d.innerHTML = `<div class="dh"><div><h2 id="gt">GP de ${esc(g[0])}</h2><p>${esc(g[1])} · ${esc(g[2])} · ${TEMPORADA}</p></div><button class="close" id="gcerrar">Cerrar</button></div><div class="mapa" id="mapa">Cargando trazado…</div><div id="gpf"></div>`;
+  d.showModal(); $('gcerrar').onclick = () => d.close(); ganadoresGP(g);
   const m = $('mapa');
   if (!g[3]) { m.innerHTML = '<span>Todavía no hay datos de este circuito en OpenF1, que tiene datos desde 2023.</span>'; return; }
   try {
@@ -497,6 +497,31 @@ async function temporadaEquipo(e) {
     if (!r || $('eqs') !== box) return;
     box.innerHTML = `<div class="sec" style="padding-top:0"><h3>Temporada ${esc(CST.season)}</h3></div><div class="facts">${fx('Posición', esc(r.position) + '.º')}${fx('Puntos', esc(r.points))}${fx('Victorias', esc(r.wins))}</div>`;
   } catch (err) {}
+}
+
+const gwc = {};
+async function ganadoresGP(g) {
+  const box = $('gpf'); if (!box || !g[4]) return;
+  try {
+    if (!(g[4] in gwc)) {
+      let m = await jget('circuits/' + g[4] + '/results/1.json?limit=100');
+      if (!m.RaceTable.Races.length && g[0] === 'España') {
+        const c = (await jget('current/circuits.json?limit=100')).CircuitTable.Circuits.find(x => /madrid/i.test(x.Location.locality));
+        if (c) m = await jget('circuits/' + c.circuitId + '/results/1.json?limit=100');
+      }
+      gwc[g[4]] = m.RaceTable.Races;
+    }
+    if ($('gpf') !== box) return;
+    const R = gwc[g[4]];
+    if (!R.length) { box.innerHTML = '<p class="nota">Todavía no hay carreras anteriores en este circuito.</p>'; return; }
+    const nom = r => r.Results[0].Driver.givenName + ' ' + r.Results[0].Driver.familyName;
+    const cnt = {}; R.forEach(r => { const k = r.Results[0].Driver.driverId; cnt[k] = (cnt[k] || 0) + 1; });
+    const mx = Math.max(...Object.values(cnt));
+    const top = Object.keys(cnt).filter(k => cnt[k] === mx).slice(0, 2).map(k => nom(R.find(r => r.Results[0].Driver.driverId === k))).join(' / ');
+    const f = R[0], l = R[R.length - 1];
+    const fn = (t, n, s) => `<div class="f"><small>${t}</small><b style="font-size:20px">${esc(n)}</b><small>${esc(s)}</small></div>`;
+    box.innerHTML = `<div class="sec" style="padding-top:0"><h3>Ganadores en este circuito</h3></div><div class="facts">${fn('Primer ganador', nom(f), f.season)}${fn('Último ganador', nom(l), l.season)}${fn('Más victorias', top, mx + (mx === 1 ? ' victoria' : ' victorias'))}<div class="f"><small>Carreras disputadas</small><b>${R.length}</b></div></div>`;
+  } catch (e) { if ($('gpf') === box) box.innerHTML = '<p class="nota">No se pudieron cargar los ganadores. Probá de nuevo en unos segundos.</p>'; }
 }
 </script>
 </body>
