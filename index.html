@@ -154,9 +154,9 @@ const TEMPORADA = 2027;
 const EQUIPOS = [
   {
     nombre: "Mercedes", sigla: "MER", color: "#27F4D2", pais: "Reino Unido", ciudad: "Brackley",
-    fundada: "2010", titulos: "8", motor: "Mercedes", director: "Por confirmar", auto: "", logo: "",
+    fundada: "2010", titulos: "9", motor: "Mercedes", director: "Toto Wolff", auto: "", logo: "",
     pilotos: [{ nombre: "Kimi Antonelli", foto: "" }, { nombre: "George Russell", foto: "" }],
-    reserva: { nombre: "Por confirmar", foto: "" }
+    reserva: { nombre: "Fred Vesti", foto: "" }
   },
   {
     nombre: "Ferrari", sigla: "FER", color: "#E8002D", pais: "Italia", ciudad: "Maranello",
@@ -264,7 +264,7 @@ function abrir(i) {
   $('ficha').style.setProperty('--c', e.color);
   $('ficha').style.setProperty('--t', txt(e.color));
   $('ficha').innerHTML = `
-    <div class="dh"><div>${e.logo ? `<img class="lg lgd" src="${esc(e.logo)}" alt="">` : ins(e, 1)}<h2 id="ft">${esc(e.nombre)}</h2><p>${esc(e.ciudad)}, ${esc(e.pais)}</p></div>
+    <div class="dh"><div>${e.logo ? `<img class="lg lgd" style="filter:${e.fl || 'none'}" src="${esc(e.logo)}" alt="">` : ins(e, 1)}<h2 id="ft">${esc(e.nombre)}</h2><p>${esc(e.ciudad)}, ${esc(e.pais)}</p></div>
       <button class="close" id="cerrar">Cerrar</button></div>
     <div class="car">${e.auto ? `<img src="${esc(e.auto)}" alt="Auto de ${esc(e.nombre)} ${TEMPORADA}">` : `Auto ${TEMPORADA}: se presenta antes de la temporada`}</div>
     <div class="sec"><h3>Pilotos</h3><div class="people">${e.pilotos.map(p => person(p, 'Piloto')).join('')}</div></div>
@@ -305,7 +305,7 @@ $('pgrid').innerHTML = PIL.map((p, i) => {
   return `<div class="pil" role="button" tabindex="0" data-p="${i}" style="--c:${p.eq.color};color:${txt(p.eq.color)}">
   <span class="pt"><small>${esc(t.join(' '))}</small><b>${esc(ap)}</b><em id="pn${i}"></em></span>
   <span class="pf" id="pav${i}">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : `<span aria-hidden="true">${esc(ini(p.nombre))}</span>`}</span>
-  ${p.eq.logo ? `<img class="pl" src="${esc(p.eq.logo)}" alt="${esc(p.eq.nombre)}">` : ''}</div>`;
+  ${p.eq.logo ? `<img class="pl" data-eq="${EQUIPOS.indexOf(p.eq)}" src="${esc(p.eq.logo)}" alt="${esc(p.eq.nombre)}">` : ''}</div>`;
 }).join('');
 const SLUG = {Mercedes: 'mercedes', Ferrari: 'ferrari', 'Red Bull': 'redbullracing', McLaren: 'mclaren', 'Racing Bulls': 'racingbulls', Alpine: 'alpine', Haas: 'haasf1team', Audi: 'audi', Williams: 'williams', 'Aston Martin': 'astonmartin', Cadillac: 'cadillac'};
 const COD = {antonelli: 'andant01', russell: 'georus01', hamilton: 'lewham01', leclerc: 'chalec01', verstappen: 'maxver01', hadjar: 'isahad01', norris: 'lannor01', piastri: 'oscpia01', lawson: 'lialaw01', lindblad: 'arvlin01', gasly: 'piegas01', colapinto: 'fracol01', bearman: 'olibea01', camara: 'rafcam01', hulkenberg: 'nichul01', bortoleto: 'gabbor01', sainz: 'carsai01', albon: 'alealb01', alonso: 'feralo01', stroll: 'lanstr01', perez: 'serper01', bottas: 'valbot01'};
@@ -471,6 +471,16 @@ async function fichaPiloto(i) {
 $('pgrid').addEventListener('click', ev => { const c = ev.target.closest('.pil'); if (c) fichaPiloto(+c.dataset.p); });
 $('pgrid').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { const c = ev.target.closest('.pil'); if (c) { ev.preventDefault(); fichaPiloto(+c.dataset.p); } } });
 $('pd').addEventListener('click', ev => { if (ev.target === $('pd')) $('pd').close(); });
+
+// Logos oficiales de la F1 (versión blanca, alta calidad). Si no cargan, quedan los logos incluidos en el archivo.
+EQUIPOS.forEach((e, i) => {
+  const t = SLUG[e.nombre]; if (!t) return;
+  const u = alto => `https://media.formula1.com/image/upload/c_fit,h_${alto}/q_auto/v1740000001/common/f1/2025/${t}/2025${t}logowhite.webp`;
+  probar([u(128), u(64)], url => {
+    e.logo = url; e.fl = txt(e.color) === '#fff' ? 'none' : 'brightness(0)';
+    document.querySelectorAll(`.team[data-i="${i}"] .lg, .pl[data-eq="${i}"]`).forEach(im => { im.src = url; im.style.filter = e.fl; });
+  });
+});
 </script>
 </body>
 </html>
