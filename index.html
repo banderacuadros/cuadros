@@ -96,6 +96,7 @@ dialog::backdrop{background:rgba(10,12,16,.6)}
 .flag{height:18px;width:auto;border-radius:2px;margin-right:8px;vertical-align:-2px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lista{grid-template-columns:repeat(2,minmax(0,1fr))}.ctl{max-width:640px}.ch{max-width:760px}.intro{font-size:17px}}
 @media(min-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pav2 img.full{transform:scale(2.1);transform-origin:50% 3%}
 </style>
 </head>
 <body>
@@ -162,59 +163,59 @@ const EQUIPOS = [
     nombre: "Ferrari", sigla: "FER", color: "#E8002D", pais: "Italia", ciudad: "Maranello",
     fundada: "1929", titulos: "16", motor: "Ferrari", director: "Por confirmar", auto: "", logo: "",
     pilotos: [{ nombre: "Lewis Hamilton", foto: "" }, { nombre: "Charles Leclerc", foto: "" }],
-    reserva: { nombre: "Por confirmar", foto: "" }
+    reserva: { nombre: "Antonio Giovinazzi", foto: "" }
   },
   {
     nombre: "Red Bull", sigla: "RBR", color: "#3671C6", pais: "Reino Unido", ciudad: "Milton Keynes",
-    fundada: "2005", titulos: "6", motor: "Red Bull Ford", director: "Por confirmar", auto: "", logo: "",
+    fundada: "2005", titulos: "6", motor: "Red Bull Ford", director: "Laurent Mekies", auto: "", logo: "",
     pilotos: [{ nombre: "Max Verstappen", foto: "" }, { nombre: "Isack Hadjar", foto: "" }],
-    reserva: { nombre: "Por confirmar", foto: "" }
+    reserva: { nombre: "Nikola Tsolov", foto: "" }
   },
   {
     nombre: "McLaren", sigla: "MCL", color: "#FF8000", pais: "Reino Unido", ciudad: "Woking",
-    fundada: "1963", titulos: "10", motor: "Mercedes", director: "Por confirmar", auto: "", logo: "",
+    fundada: "1963", titulos: "10", motor: "Mercedes", director: "Andrea Stella", auto: "", logo: "",
     pilotos: [{ nombre: "Lando Norris", foto: "" }, { nombre: "Oscar Piastri", foto: "" }],
-    reserva: { nombre: "Por confirmar", foto: "" }
+    reserva: { nombre: "Leonardo Fornaroli", foto: "" }
   },
   {
     nombre: "Racing Bulls", sigla: "RB", color: "#6692FF", pais: "Italia", ciudad: "Faenza",
-    fundada: "2006", titulos: "0", motor: "Red Bull Ford", director: "Por confirmar", auto: "", logo: "",
+    fundada: "2006", titulos: "0", motor: "Red Bull Ford", director: "Alan Permane", auto: "", logo: "",
     pilotos: [{ nombre: "Liam Lawson", foto: "" }, { nombre: "Arvid Lindblad", foto: "" }],
-    reserva: { nombre: "Por confirmar", foto: "" }
+    reserva: { nombre: "Nikola Tsolov", foto: "" }
   },
   {
     nombre: "Alpine", sigla: "ALP", color: "#0093CC", pais: "Francia", ciudad: "Enstone (Reino Unido)",
-    fundada: "2021", titulos: "2", motor: "Mercedes", director: "Por confirmar", auto: "", logo: "",
+    fundada: "2021", titulos: "2", motor: "Mercedes", director: "Flavio Briatore", auto: "", logo: "",
     pilotos: [{ nombre: "Pierre Gasly", foto: "" }, { nombre: "Franco Colapinto", foto: "" }],
     reserva: { nombre: "Por confirmar", foto: "" }
   },
   {
     nombre: "Haas", sigla: "HAA", color: "#9DA3A8", pais: "Estados Unidos", ciudad: "Kannapolis",
-    fundada: "2016", titulos: "0", motor: "Ferrari", director: "Por confirmar", auto: "", logo: "",
+    fundada: "2016", titulos: "0", motor: "Ferrari", director: "Ayao Komatsu", auto: "", logo: "",
     pilotos: [{ nombre: "Oliver Bearman", foto: "" }, { nombre: "Rafael Câmara", foto: "" }],
     reserva: { nombre: "Por confirmar", foto: "" }
   },
   {
     nombre: "Audi", sigla: "AUD", color: "#F50537", pais: "Alemania / Suiza", ciudad: "Neuburg y Hinwil",
-    fundada: "2026", titulos: "0", motor: "Audi", director: "Por confirmar", auto: "", logo: "",
+    fundada: "2026", titulos: "0", motor: "Audi", director: "Mattia Binotto", auto: "", logo: "",
     pilotos: [{ nombre: "Nico Hülkenberg", foto: "" }, { nombre: "Gabriel Bortoleto", foto: "" }],
     reserva: { nombre: "Por confirmar", foto: "" }
   },
   {
     nombre: "Williams", sigla: "WIL", color: "#1E8FE0", pais: "Reino Unido", ciudad: "Grove",
-    fundada: "1977", titulos: "9", motor: "Mercedes", director: "Por confirmar", auto: "", logo: "",
+    fundada: "1977", titulos: "9", motor: "Mercedes", director: "James Vowles", auto: "", logo: "",
     pilotos: [{ nombre: "Carlos Sainz", foto: "" }, { nombre: "Alex Albon", foto: "" }],
-    reserva: { nombre: "Por confirmar", foto: "" }
+    reserva: { nombre: "Luke Browning", foto: "" }
   },
   {
     nombre: "Aston Martin", sigla: "AMR", color: "#229971", pais: "Reino Unido", ciudad: "Silverstone",
-    fundada: "2021", titulos: "0", motor: "Honda", director: "Por confirmar", auto: "", logo: "",
+    fundada: "2021", titulos: "0", motor: "Honda", director: "Jonathan Wheatley", auto: "", logo: "",
     pilotos: [{ nombre: "Fernando Alonso", foto: "" }, { nombre: "Lance Stroll", foto: "" }],
     reserva: { nombre: "Por confirmar", foto: "" }
   },
   {
     nombre: "Cadillac", sigla: "CAD", color: "#6B7280", pais: "Estados Unidos", ciudad: "Fishers",
-    fundada: "2026", titulos: "0", motor: "Ferrari", director: "Por confirmar", auto: "", logo: "",
+    fundada: "2026", titulos: "0", motor: "Ferrari", director: "Marcin Budkowski", auto: "", logo: "",
     pilotos: [{ nombre: "Sergio Pérez", foto: "" }, { nombre: "Valtteri Bottas", foto: "" }],
     reserva: { nombre: "Por confirmar", foto: "" }
   }
@@ -275,8 +276,8 @@ function abrir(i) {
       <div class="f"><small>Títulos de constructores</small><b>${esc(e.titulos)}</b></div>
       <div class="f"><small>Motor ${TEMPORADA}</small><b>${esc(e.motor)}</b></div>
       <div class="f"><small>País</small><b>${esc(e.pais)}</b></div>
-    </div>`;
-  $('ficha').showModal();
+    </div><div id="eqs"></div>`;
+  $('ficha').showModal(); temporadaEquipo(e);
   $('cerrar').onclick = () => $('ficha').close();
 }
 $('grid').addEventListener('click', ev => { const b = ev.target.closest('.team'); if (b) abrir(+b.dataset.i); });
@@ -452,7 +453,7 @@ const fx = (t, v) => `<div class="f"><small>${t}</small><b>${v}</b></div>`;
 async function fichaPiloto(i) {
   const p = PIL[i], d = $('pd'), foto = p.img || p.foto || p.hs;
   d.style.setProperty('--c', p.eq.color); d.style.setProperty('--t', txt(p.eq.color));
-  d.innerHTML = `<div class="dh"><div style="display:flex;align-items:center;gap:12px"><span class="pav2">${foto ? `<img src="${esc(foto)}" alt="">` : esc(ini(p.nombre))}</span><div><h2 id="pt">${esc(p.nombre)}</h2><p>${esc(p.eq.nombre)}${p.num ? ' · #' + esc(p.num) : ''}</p></div></div><button class="close" id="pcerrar">Cerrar</button></div><div id="pbody"><p class="msg" style="padding:14px 16px">Cargando datos…</p></div>`;
+  d.innerHTML = `<div class="dh"><div style="display:flex;align-items:center;gap:12px"><span class="pav2">${foto ? `<img${foto === f1u(p) ? ' class="full"' : ''} src="${esc(foto)}" alt="">` : esc(ini(p.nombre))}</span><div><h2 id="pt">${esc(p.nombre)}</h2><p>${esc(p.eq.nombre)}${p.num ? ' · #' + esc(p.num) : ''}</p></div></div><button class="close" id="pcerrar">Cerrar</button></div><div id="pbody"><p class="msg" style="padding:14px 16px">Cargando datos…</p></div>`;
   d.showModal(); $('pcerrar').onclick = () => d.close();
   try {
     if (!(p.nombre in pc)) pc[p.nombre] = await datosPiloto(p);
@@ -475,12 +476,28 @@ $('pd').addEventListener('click', ev => { if (ev.target === $('pd')) $('pd').clo
 // Logos oficiales de la F1 (versión blanca, alta calidad). Si no cargan, quedan los logos incluidos en el archivo.
 EQUIPOS.forEach((e, i) => {
   const t = SLUG[e.nombre]; if (!t) return;
-  const u = alto => `https://media.formula1.com/image/upload/c_fit,h_${alto}/q_auto/v1740000001/common/f1/2025/${t}/2025${t}logowhite.webp`;
-  probar([u(128), u(64)], url => {
+  const u = (alto, v) => `https://media.formula1.com/image/upload/c_fit,h_${alto}/q_auto/v1740000001/common/f1/2025/${t}/2025${t}logo${v}.webp`;
+  probar([u(128, 'white'), u(128, 'light'), u(64, 'white'), u(64, 'light')], url => {
     e.logo = url; e.fl = txt(e.color) === '#fff' ? 'none' : 'brightness(0)';
     document.querySelectorAll(`.team[data-i="${i}"] .lg, .pl[data-eq="${i}"]`).forEach(im => { im.src = url; im.style.filter = e.fl; });
   });
 });
+
+const CID = {Mercedes: ['mercedes'], Ferrari: ['ferrari'], 'Red Bull': ['red_bull'], McLaren: ['mclaren'], 'Racing Bulls': ['rb', 'racing_bulls', 'vcarb'], Alpine: ['alpine'], Haas: ['haas'], Audi: ['audi', 'sauber'], Williams: ['williams'], 'Aston Martin': ['aston_martin'], Cadillac: ['cadillac']};
+let CST = null;
+async function temporadaEquipo(e) {
+  const box = $('eqs'); if (!box) return;
+  try {
+    if (!CST) {
+      let l = (await jget('current/constructorStandings.json')).StandingsTable.StandingsLists[0];
+      if (!l) l = (await jget((new Date().getFullYear() - 1) + '/constructorStandings.json')).StandingsTable.StandingsLists[0];
+      CST = l;
+    }
+    const r = CST.ConstructorStandings.find(c => (CID[e.nombre] || []).includes(c.Constructor.constructorId));
+    if (!r || $('eqs') !== box) return;
+    box.innerHTML = `<div class="sec" style="padding-top:0"><h3>Temporada ${esc(CST.season)}</h3></div><div class="facts">${fx('Posición', esc(r.position) + '.º')}${fx('Puntos', esc(r.points))}${fx('Victorias', esc(r.wins))}</div>`;
+  } catch (err) {}
+}
 </script>
 </body>
 </html>
