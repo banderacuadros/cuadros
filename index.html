@@ -113,6 +113,14 @@ dialog::backdrop{background:rgba(10,12,16,.6)}
 .bot a,.bot button{font:500 14px Barlow,sans-serif;border:1px solid var(--line);border-radius:6px;padding:6px 12px;background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
 @media(min-width:700px){.lista{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1000px){.lista{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gp{padding:0;gap:0;min-height:0;align-items:stretch;overflow:hidden}
+.gfoto{position:relative;display:block;height:96px;background:#1B2229}
+.gimg{position:absolute;inset:0;display:block}
+.gimg svg{width:100%;height:100%;display:block}
+.gp .n{position:absolute;left:8px;top:6px;width:auto;font:500 13px Barlow,sans-serif;line-height:1.4;color:#fff;background:rgba(0,0,0,.6);padding:1px 9px;border-radius:999px}
+.gp .tx{margin-top:0;padding:8px 10px 10px}
+.mini{display:none}
+@media(min-width:700px){.gfoto{height:120px}}
 </style>
 </head>
 <body>
@@ -139,7 +147,7 @@ dialog::backdrop{background:rgba(10,12,16,.6)}
   </section>
   <section id="v-gp" hidden>
     <h1>Grandes Premios</h1>
-    <p class="intro">Las 24 carreras de la temporada. Tocá una para ver el trazado del circuito. Calendario provisional.</p>
+    <p class="intro">Las 24 carreras de la temporada. Tocá una para ver el trazado del circuito. Calendario provisional. Fotos satelitales: Esri, Maxar, Earthstar Geographics.</p>
     <div class="lista" id="gpl"></div>
   </section>
 <section id="v-tele" hidden>
@@ -344,7 +352,13 @@ function mini(id) {
   const d = tz.map((a, i) => (i ? 'L' : 'M') + (ox + (a[0] - x0) * k).toFixed(1) + ' ' + (52 - oy - (a[1] - y0) * k).toFixed(1)).join('') + 'Z';
   return `<svg class="mini" viewBox="0 0 72 52" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
-function pintarGP() { $('gpl').innerHTML = GP.map((g, i) => `<button class="gp" data-i="${i}"><span class="n">${i + 1}</span>${mini(g[5])}<span class="tx"><b>${esc(g[0])}</b><small>${esc(g[1])} · ${esc(g[2])}</small></span></button>`).join(''); }
+function pintarGP() {
+  $('gpl').innerHTML = GP.map((g, i) => `<button class="gp" data-i="${i}"><span class="gfoto" data-id="${g[5]}" aria-hidden="true"><span class="gimg"></span><span class="n">${i + 1}</span></span><span class="tx"><b>${esc(g[0])}</b><small>${esc(g[1])} · ${esc(g[2])}</small></span></button>`).join('');
+  const poner = el => { el.querySelector('.gimg').innerHTML = fotoTarjeta(el.dataset.id); };
+  const fs = document.querySelectorAll('#gpl .gfoto');
+  if ('IntersectionObserver' in window) { const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { poner(e.target); ob.unobserve(e.target); } }), {rootMargin: '200px'}); fs.forEach(el => ob.observe(el)); }
+  else fs.forEach(poner);
+}
 
 const OF = 'https://api.openf1.org/v1/', cache = {};
 const pausa = ms => new Promise(r => setTimeout(r, ms));
@@ -612,6 +626,22 @@ function aerea(id, pts) {
   const d = b.w.map((a, i) => (i ? 'L' : 'M') + (a[0] - X0).toFixed(1) + ' ' + (a[1] - Y0).toFixed(1)).join('') + 'Z';
   const gm = `https://www.google.com/maps/@?api=1&map_action=map&center=${lat0},${lon0}&zoom=16&basemap=satellite`;
   return `<svg class="aer" viewBox="0 0 960 720" role="img" aria-label="Foto aérea del circuito con el trazado encima"><rect width="960" height="720" fill="#1B2229"/>${im}<g id="trz" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}" stroke="#000" stroke-opacity=".45" stroke-width="13"/><path d="${d}" stroke="#FFD23F" stroke-width="6.5"/></g><rect x="610" y="690" width="350" height="30" fill="#000" fill-opacity=".55"/><text x="950" y="710" font-size="15" fill="#fff" text-anchor="end" font-family="Arial,sans-serif">Imágenes: Esri, Maxar, Earthstar Geographics</text></svg><div class="bot"><button id="btr">Ocultar trazado</button><a href="${gm}" target="_blank" rel="noopener">Ver en Google Maps</a></div><small>Foto satelital real del circuito. Necesita conexión a internet.</small>`;
+}
+
+function fotoTarjeta(id) {
+  const tz = TRAZ[id], c = CENT[id]; if (!tz || !c) return '';
+  const lat0 = c[0], lon0 = c[1], kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110540;
+  const L = tz.map(q => [lat0 + q[1] / ky, lon0 + q[0] / kx]);
+  const wp = (lat, lon, z) => { const n = 256 * Math.pow(2, z), s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
+  const bb = z => { const w = L.map(p => wp(p[0], p[1], z)), xs = w.map(a => a[0]), ys = w.map(a => a[1]); return {x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys)}; };
+  let z = 17, b = bb(z);
+  while (z > 12 && (b.x1 - b.x0 > 400 || b.y1 - b.y0 > 240)) { z--; b = bb(z); }
+  const X0 = (b.x0 + b.x1) / 2 - 240, Y0 = (b.y0 + b.y1) / 2 - 144;
+  let im = '';
+  for (let tx = Math.floor(X0 / 256); tx <= Math.floor((X0 + 480) / 256); tx++)
+    for (let ty = Math.floor(Y0 / 256); ty <= Math.floor((Y0 + 288) / 256); ty++)
+      im += `<image href="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}" x="${(tx * 256 - X0).toFixed(1)}" y="${(ty * 256 - Y0).toFixed(1)}" width="257" height="257"/>`;
+  return `<svg viewBox="0 0 480 288" preserveAspectRatio="xMidYMid slice">${im}</svg>`;
 }
 pintarGP();
 </script>
