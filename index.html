@@ -121,6 +121,11 @@ dialog::backdrop{background:rgba(10,12,16,.6)}
 .gp .tx{margin-top:0;padding:8px 10px 10px}
 .mini{display:none}
 @media(min-width:700px){.gfoto{height:120px}}
+.gfoto{height:auto;aspect-ratio:2/1}
+.fila{display:flex;align-items:center;gap:10px;padding:8px 10px 10px}
+.gp .n{position:static;font:700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink);background:none;padding:0;border-radius:0;width:auto;flex:none}
+.gp .tx{padding:0;min-width:0}
+@media(min-width:700px){.gfoto{height:auto}}
 </style>
 </head>
 <body>
@@ -353,7 +358,7 @@ function mini(id) {
   return `<svg class="mini" viewBox="0 0 72 52" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
 function pintarGP() {
-  $('gpl').innerHTML = GP.map((g, i) => `<button class="gp" data-i="${i}"><span class="gfoto" data-id="${g[5]}" aria-hidden="true"><span class="gimg"></span><span class="n">${i + 1}</span></span><span class="tx"><b>${esc(g[0])}</b><small>${esc(g[1])} · ${esc(g[2])}</small></span></button>`).join('');
+  $('gpl').innerHTML = GP.map((g, i) => `<button class="gp" data-i="${i}"><span class="gfoto" data-id="${g[5]}" aria-hidden="true"><span class="gimg"></span></span><span class="fila"><span class="n">${i + 1}</span><span class="tx"><b>${esc(g[0])}</b><small>${esc(g[1])} · ${esc(g[2])}</small></span></span></button>`).join('');
   const poner = el => { el.querySelector('.gimg').innerHTML = fotoTarjeta(el.dataset.id); };
   const fs = document.querySelectorAll('#gpl .gfoto');
   if ('IntersectionObserver' in window) { const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { poner(e.target); ob.unobserve(e.target); } }), {rootMargin: '200px'}); fs.forEach(el => ob.observe(el)); }
