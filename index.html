@@ -126,6 +126,7 @@ dialog::backdrop{background:rgba(10,12,16,.6)}
 .gp .n{position:static;font:700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink);background:none;padding:0;border-radius:0;width:auto;flex:none}
 .gp .tx{padding:0;min-width:0}
 @media(min-width:700px){.gfoto{height:auto}}
+.gimg img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -357,9 +358,16 @@ function mini(id) {
   const d = tz.map((a, i) => (i ? 'L' : 'M') + (ox + (a[0] - x0) * k).toFixed(1) + ' ' + (52 - oy - (a[1] - y0) * k).toFixed(1)).join('') + 'Z';
   return `<svg class="mini" viewBox="0 0 72 52" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
+// Si subís al repositorio un archivo "foto-<nombre>.jpg" (ej: foto-bahrein.jpg), la tarjeta usa esa foto. Si no existe, usa la satelital.
+const FOTO = {'bh-2002': 'bahrein', 'sa-2021': 'arabia-saudita', 'au-1953': 'australia', 'jp-1962': 'japon', 'cn-2004': 'china', 'us-2022': 'miami', 'ca-1978': 'canada', 'mc-1929': 'monaco', 'pt-2008': 'portugal', 'gb-1948': 'gran-bretana', 'at-1969': 'austria', 'be-1925': 'belgica', 'hu-1986': 'hungria', 'it-1922': 'italia', 'es-2026': 'espana', 'az-2016': 'azerbaiyan', 'tr-2005': 'turquia', 'sg-2008': 'singapur', 'us-2012': 'estados-unidos', 'mx-1962': 'mexico', 'br-1940': 'brasil', 'us-2023': 'las-vegas', 'qa-2004': 'catar', 'ae-2009': 'abu-dabi'};
 function pintarGP() {
   $('gpl').innerHTML = GP.map((g, i) => `<button class="gp" data-i="${i}"><span class="gfoto" data-id="${g[5]}" aria-hidden="true"><span class="gimg"></span></span><span class="fila"><span class="n">${i + 1}</span><span class="tx"><b>${esc(g[0])}</b><small>${esc(g[1])} · ${esc(g[2])}</small></span></span></button>`).join('');
-  const poner = el => { el.querySelector('.gimg').innerHTML = fotoTarjeta(el.dataset.id); };
+  const poner = el => {
+    const dest = el.querySelector('.gimg'), n = FOTO[el.dataset.id], sat = () => { dest.innerHTML = fotoTarjeta(el.dataset.id); };
+    if (!n) return sat();
+    const u = 'foto-' + n + '.jpg', im = new Image();
+    im.onload = () => { dest.innerHTML = `<img src="${u}" alt="">`; }; im.onerror = sat; im.src = u;
+  };
   const fs = document.querySelectorAll('#gpl .gfoto');
   if ('IntersectionObserver' in window) { const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { poner(e.target); ob.unobserve(e.target); } }), {rootMargin: '200px'}); fs.forEach(el => ob.observe(el)); }
   else fs.forEach(poner);
