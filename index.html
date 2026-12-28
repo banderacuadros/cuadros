@@ -127,6 +127,19 @@ dialog::backdrop{background:rgba(10,12,16,.6)}
 .gp .tx{padding:0;min-width:0}
 @media(min-width:700px){.gfoto{height:auto}}
 .gimg img{width:100%;height:100%;object-fit:cover;display:block}
+.cuenta{background:#12151A;color:#fff;border-radius:10px;border-top:4px solid #E8002D;padding:14px 14px 12px;margin-bottom:14px;position:relative;overflow:hidden}
+.cuenta .et{margin:0;font-size:11px;letter-spacing:1.2px;color:#E8002D;font-weight:500}
+.cuenta .nm{margin:2px 0 0;padding-right:104px;font:700 30px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
+.cuenta .sd{margin:2px 0 12px;padding-right:104px;font-size:14px;opacity:.8}
+.cbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cbox div{background:rgba(255,255,255,.08);border-radius:8px;padding:6px 0;text-align:center}
+.cbox b{display:block;font:700 32px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.cbox small{display:block;margin-top:2px;font-size:10px;letter-spacing:.8px;opacity:.7}
+.cbox div:last-child b{color:#E8002D}
+.cmsg{background:rgba(255,255,255,.08);border-radius:8px;padding:10px;text-align:center;font:700 20px "Barlow Condensed","Arial Narrow",sans-serif}
+.cuenta .nt{margin:8px 0 0;font-size:11px;opacity:.6}
+.cmini{position:absolute;right:12px;top:16px;width:96px;height:70px;color:#E8002D}
+@media(min-width:700px){.cuenta{max-width:520px}}
 </style>
 </head>
 <body>
@@ -154,6 +167,7 @@ dialog::backdrop{background:rgba(10,12,16,.6)}
   <section id="v-gp" hidden>
     <h1>Grandes Premios</h1>
     <p class="intro">Las 24 carreras de la temporada. Tocá una para ver el trazado del circuito. Calendario provisional. Fotos satelitales: Esri, Maxar, Earthstar Geographics.</p>
+    <div id="cuenta"></div>
     <div class="lista" id="gpl"></div>
   </section>
 <section id="v-tele" hidden>
@@ -656,7 +670,36 @@ function fotoTarjeta(id) {
       im += `<image href="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}" x="${(tx * 256 - X0).toFixed(1)}" y="${(ty * 256 - Y0).toFixed(1)}" width="257" height="257"/>`;
   return `<svg viewBox="0 0 480 288" preserveAspectRatio="xMidYMid slice">${im}</svg>`;
 }
+
+function pintarCuenta() {
+  const box = $('cuenta'); if (!box) return;
+  const MES = {ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11};
+  const F = GP.map(g => {
+    const m = g[2].match(/^(\d+)\s*([a-z]{3})?\s*-\s*(\d+)\s+([a-z]{3})$/); if (!m) return null;
+    const m2 = MES[m[4]], m1 = m[2] ? MES[m[2]] : m2;
+    return {ini: new Date(TEMPORADA, m1, +m[1]).getTime(), fin: new Date(TEMPORADA, m2, +m[3] + 1).getTime()};
+  });
+  let sel = -2;
+  const cero = n => String(n).padStart(2, '0');
+  function paso() {
+    const ahora = Date.now(), k = F.findIndex(f => f && ahora < f.fin);
+    if (k !== sel) {
+      sel = k;
+      if (k < 0) { box.innerHTML = `<div class="cuenta"><p class="et">TEMPORADA ${TEMPORADA}</p><p class="nm" style="padding-right:0">Temporada terminada</p><p class="sd" style="padding-right:0;margin-bottom:0">Gracias por seguir la temporada. Nos vemos en la próxima.</p></div>`; return; }
+      const g = GP[k];
+      box.innerHTML = `<div class="cuenta">${mini(g[5]).replace('class="mini"', 'class="cmini"')}<p class="et">PRÓXIMA CARRERA</p><p class="nm">GP de ${esc(g[0])}</p><p class="sd">${esc(g[1])} · ${esc(g[2])}</p><div class="cbox" id="cbox"><div><b id="cd">0</b><small>DÍAS</small></div><div><b id="ch">00</b><small>HORAS</small></div><div><b id="cm">00</b><small>MIN</small></div><div><b id="cs">00</b><small>SEG</small></div></div><p class="cmsg" id="cmsg" hidden>¡Fin de semana de carrera en curso!</p><p class="nt" id="cnt">Cuenta hasta el inicio del fin de semana de carrera, según la hora de tu dispositivo.</p></div>`;
+    }
+    if (k < 0) return;
+    const t = Math.floor((F[k].ini - ahora) / 1000), curso = t <= 0;
+    $('cbox').hidden = curso; $('cmsg').hidden = !curso; $('cnt').hidden = curso;
+    if (curso) return;
+    $('cd').textContent = Math.floor(t / 86400); $('ch').textContent = cero(Math.floor(t % 86400 / 3600));
+    $('cm').textContent = cero(Math.floor(t % 3600 / 60)); $('cs').textContent = cero(t % 60);
+  }
+  paso(); setInterval(paso, 1000);
+}
 pintarGP();
+pintarCuenta();
 </script>
 </body>
 </html>
